@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "virtaudit"
+version = "1.0.0"
+description = "One encrypted hypervisor takes every VM on it down. VirtAudit asks each ESXi and vCenter for its exact build (the vSphere API answers anonymously), checks it against Broadcom's support dates and the fix builds of the bugs ransomware crews use, and flags OpenSLP, SSH and CIM left on."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "BegdeBekir"}]
+keywords = ["pentest", "security", "network", "vmware", "esxi", "vcenter", "openslp", "esxiargs", "proxmox", "hyper-v", "hypervisor"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/BegdeBekir/VirtAudit"
+Issues = "https://github.com/BegdeBekir/VirtAudit/issues"
+
+[project.scripts]
+virtaudit = "virtaudit.cli:main"
+
+[tool.setuptools]
+packages = ["virtaudit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
