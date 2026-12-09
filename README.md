@@ -28,6 +28,9 @@ Step **56** of the internal network pentest toolkit — see [the full list](#the
 | `virt-esxi-end-of-life` | high/critical | ESXi release past the end of general support |
 | `virt-vcenter-end-of-life` | high/critical | vCenter release past the end of general support |
 | `virt-vcenter-dcerpc` | critical | vCenter build before the CVE-2024-38812 fix |
+| `virt-vcenter-cve-2021-21972 / -21985 / -22005` | critical | vCenter 6.5 / 6.7 / 7.0 build before the vROps, vSAN Health or analytics upload fixes |
+| `virt-vcenter-log4shell` | critical | vCenter 6.5 / 6.7 / 7.0 build before the Log4Shell fix (VMSA-2021-0028) |
+| `virt-esxi-vm-escape` | high | ESXi 7.0 / 8.0 build before VMSA-2025-0004 (CVE-2025-22224/22225/22226, guest-to-host escape) |
 | `virt-esxi-openslp` | high/critical | OpenSLP answers (critical before the CVE-2021-21974 fix) |
 | `virt-esxi-esx-admins` | medium | ESXi build that trusts the 'ESX Admins' AD group (CVE-2024-37085) |
 | `virt-esxi-ssh` | low | SSH enabled on ESXi |

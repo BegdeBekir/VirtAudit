@@ -59,9 +59,9 @@ def test_old_esxi_with_slp_is_critical():
 
 
 def test_patched_esxi_8():
-    assert checks(row("esxi", "8.0.3", 24022510)) == {}
+    assert checks(row("esxi", "8.0.3", 24585383)) == {}                            # 8.0 U3d
     f = checks(row("esxi", "8.0.2", 22380479, slp="tcp (no types)", _ssh=True, ssh="SSH-2.0-OpenSSH_9.3", cim=True))
-    assert set(f) == {"virt-esxi-openslp", "virt-esxi-esx-admins", "virt-esxi-ssh", "virt-esxi-cim"}
+    assert set(f) == {"virt-esxi-openslp", "virt-esxi-esx-admins", "virt-esxi-ssh", "virt-esxi-cim", "virt-esxi-vm-escape"}
     assert f["virt-esxi-openslp"].severity == "high"
 
 
@@ -73,7 +73,8 @@ def test_esxi_7_before_and_after_support():
 def test_vcenter_dcerpc():
     assert "virt-vcenter-dcerpc" in checks(row("vcenter", "8.0.3", 24305161))       # 8.0 U3c
     assert checks(row("vcenter", "8.0.3", 24322831)) == {}                           # 8.0 U3d
-    assert set(checks(row("vcenter", "6.7.0", 19299595))) == {"virt-vcenter-end-of-life", "virt-vcenter-dcerpc"}
+    assert set(checks(row("vcenter", "6.7.0", 19299595))) == {"virt-vcenter-end-of-life", "virt-vcenter-dcerpc",
+                                                                     "virt-vcenter-log4shell"}
 
 
 def test_proxmox():
@@ -106,3 +107,25 @@ def test_probe_nothing(monkeypatch):
     monkeypatch.setattr(cli, "web_title", lambda h, p, t, path="/": ("IIS Windows Server", "<html></html>"))
     args = argparse.Namespace(timeout=1, https_ports=[443], no_services=False, no_proxmox=False, no_nutanix=False, no_hyperv=False)
     assert cli.probe("10.0.0.5", args) == []
+
+
+def test_vcenter_old_advisories():
+    f = checks(row("vcenter", "7.0.1", 17004997))                                    # 7.0 U1a
+    assert {"virt-vcenter-cve-2021-21972", "virt-vcenter-cve-2021-21985", "virt-vcenter-cve-2021-22005",
+            "virt-vcenter-log4shell"} <= set(f)
+    assert f["virt-vcenter-cve-2021-21972"].severity == "critical" and "7.0 U1c" in f["virt-vcenter-cve-2021-21972"].detail
+    f = checks(row("vcenter", "6.7.0", 18485185))                                    # 6.7 U3o: only Log4Shell left
+    assert "virt-vcenter-log4shell" in f and not any(k.startswith("virt-vcenter-cve-2021") for k in f)
+    assert not any("cve-2021" in k or "log4shell" in k for k in checks(row("vcenter", "8.0.1", 21560480)))
+    assert "virt-vcenter-cve-2021-22005" not in checks(row("vcenter", "6.5.0", 17417220))   # 6.5 was not affected
+
+
+def test_esxi_vm_escape():
+    assert checks(row("esxi", "7.0.3", 24411414))["virt-esxi-vm-escape"].severity == "high"
+    assert "virt-esxi-vm-escape" not in checks(row("esxi", "7.0.3", 24585291))
+    assert "virt-esxi-vm-escape" not in checks(row("esxi", "6.7.0", 15160138))      # 6.7 is judged by end-of-life
+
+
+def test_affected():
+    assert cli.affected({(7, 0): 10}, (7, 0), 9) and not cli.affected({(7, 0): 10}, (7, 0), 10)
+    assert not cli.affected({(7, 0): 10}, (8, 0), 1) and not cli.affected({(7, 0): 10}, (7, 0), 0)

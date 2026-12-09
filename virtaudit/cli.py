@@ -33,6 +33,21 @@ OPENSLP_FIX = {(6, 5): 17167537, (6, 7): 17167734, (7, 0): 17325551}            
 ESX_ADMINS_FIX = {(7, 0): None, (8, 0): 24022510}                                 # CVE-2024-37085, ESXi 8.0 U3
 VCENTER_DCERPC_FIX = {(7, 0): 24322018, (8, 0): 24321653}                         # CVE-2024-38812 / 38813 (7.0 U3t, 8.0 U2e / U3d)
 
+# Older pre-authentication vCenter advisories, each exploited in the wild: {branch: first fixed build}. Only the listed
+# branches were affected; a branch outside the table is judged by the end-of-life and DCERPC checks instead.
+VCENTER_ADVISORIES = [
+    ("virt-vcenter-cve-2021-21972", "CVE-2021-21972", "vROps plugin unauthenticated file upload (VMSA-2021-0002)",
+     {(6, 5): 17590285, (6, 7): 17138064, (7, 0): 17327517}, "6.5 U3n / 6.7 U3l / 7.0 U1c"),
+    ("virt-vcenter-cve-2021-21985", "CVE-2021-21985", "vSAN Health plugin remote code execution (VMSA-2021-0010)",
+     {(6, 5): 17994927, (6, 7): 18010531, (7, 0): 17958471}, "6.5 U3p / 6.7 U3n / 7.0 U2b"),
+    ("virt-vcenter-cve-2021-22005", "CVE-2021-22005", "Analytics service arbitrary file upload (VMSA-2021-0020)",
+     {(6, 7): 18485166, (7, 0): 18356314}, "6.7 U3o / 7.0 U2c"),
+    ("virt-vcenter-log4shell", "CVE-2021-44228", "Log4Shell in vCenter services (VMSA-2021-0028)",
+     {(6, 5): 19261680, (6, 7): 19300125, (7, 0): 19234570}, "6.5 U3s / 6.7 U3q / 7.0 U3c"),
+]
+# VMSA-2025-0004 (CVE-2025-22224 / 22225 / 22226): VM escape from a guest with local admin, exploited in the wild.
+ESXI_VMSA_2025_0004 = {(7, 0): 24585291, (8, 0): 24585383}                         # 7.0 U3s, 8.0 U3d (8.0 U2d 24585300)
+
 
 def tag(xml: str, name: str) -> str:
     m = re.search(r"<%s>([^<]*)</%s>" % (name, name), xml)
@@ -171,6 +186,11 @@ def fixed_before(table: dict, branch, build: int):
     return fix is None or build < fix
 
 
+def affected(table: dict, branch, build: int) -> bool:
+    """True only for a listed branch with a build below its fix."""
+    return bool(build) and branch in table and build < table[branch]
+
+
 def findings_for(row: dict, today: date) -> list[core.Finding]:
     out, host, port = [], row["host"], row["port"]
     kind, br = row["kind"], mm(row.get("version", ""))
@@ -193,6 +213,22 @@ def findings_for(row: dict, today: date) -> list[core.Finding]:
                                     "and CVE-2024-38813 (privilege escalation to root); the earlier CVE-2023-34048 sits in the same code.",
                                     {"build": build, "fixed_in": "7.0 U3t (24322018), 8.0 U2e (24321653), 8.0 U3d (24322831)"},
                                     "Update vCenter to 8.0 U3d or later (7.0 U3t on 7.0), and allow port 443 only from administrators."))
+        if kind == "vcenter" and build:
+            for check, cve, what, table, fixed in VCENTER_ADVISORIES:
+                if affected(table, br, build):
+                    out.append(core.Finding(host, port, check, "vCenter %s build %s: %s, %s" % (row["version"], build, cve, what.split(" (")[0]),
+                                            "critical", "vCenter %s build %s predates the fix for %s — %s, reachable over HTTPS "
+                                            "without credentials and used in real intrusions. The first fixed builds are %s." % (
+                                                row["version"], build, cve, what, fixed),
+                                            {"build": build, "cve": cve, "fixed_in": fixed},
+                                            "Update vCenter to a current build (8.0 U3 or later) and allow port 443 only from administrators."))
+        if kind == "esxi" and affected(ESXI_VMSA_2025_0004, br, build):
+            out.append(core.Finding(host, port, "virt-esxi-vm-escape", "ESXi %s build %s: VM escape CVE-2025-22224/22225/22226" % (row["version"], build),
+                                    "high", "ESXi builds before 7.0 U3s / 8.0 U3d (8.0 U2d) carry VMSA-2025-0004: a VMCI heap overflow, "
+                                    "an arbitrary write and an information leak that together let an administrator inside any guest "
+                                    "run code on the hypervisor and reach every other VM. Exploited in the wild since early 2025.",
+                                    {"build": build, "fixed_in": "7.0 U3s (24585291), 8.0 U2d (24585300), 8.0 U3d (24585383)"},
+                                    "Patch ESXi (8.0 U3d or later); there is no workaround."))
         if kind == "esxi":
             slp = row.get("slp", "")
             if slp:
