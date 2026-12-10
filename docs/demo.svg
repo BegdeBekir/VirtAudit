@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1225" height="384" viewBox="0 0 1225 384" role="img" aria-label="virtaudit — network lab (Samba AD + services)">
+<rect width="1225" height="384" rx="10" fill="#0d1117"/>
+<rect width="1225" height="30" rx="10" fill="#161b22"/><rect y="20" width="1225" height="10" fill="#161b22"/>
+<circle cx="18" cy="15" r="6" fill="#ff5f57"/><circle cx="38" cy="15" r="6" fill="#febc2e"/><circle cx="58" cy="15" r="6" fill="#28c840"/>
+<text x="612" y="19" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="12">virtaudit — network lab (Samba AD + services)</text>
+<g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" xml:space="preserve" style="white-space:pre">
+<text x="20" y="62"><tspan fill="#3fb950" font-weight="bold">$ </tspan><tspan fill="#e6edf3">virtaudit --from scan.json</tspan></text>
+<text x="20" y="89"><tspan fill="#79c0ff" font-weight="bold">HOST         PORT  PRODUCT                VERSION  BUILD     SLP                                               DETAIL</tspan></text>
+<text x="20" y="107"><tspan fill="#484f58">-----------  ----  ---------------------  -------  --------  ------------------------------------------------  --------------------------------------…</tspan></text>
+<text x="20" y="125"><tspan fill="#c9d1d9">10.77.0.100  443   VMware ESXi            7.0.3    21424296  udp (service:VMwareInfrastructure, service:wbem)  VMware ESXi 7.0.3 build-21424296</tspan></text>
+<text x="20" y="143"><tspan fill="#c9d1d9">10.77.0.100  8006  Proxmox VE             7.4-3                                                                pve01 - Proxmox Virtual Environment</tspan></text>
+<text x="20" y="161"><tspan fill="#c9d1d9">10.77.0.21   443   VMware vCenter Server  8.0.2    22617221                                                    VMware vCenter Server 8.0.2 build-2261…</tspan></text>
+<text x="20" y="197"><tspan fill="#79c0ff" font-weight="bold">SEVERITY  TARGET            FINDING</tspan></text>
+<text x="20" y="215"><tspan fill="#484f58">--------  ----------------  ---------------------------------------------------------------------------</tspan></text>
+<text x="20" y="233"><tspan fill="#ff5c5c" font-weight="bold">CRITICAL</tspan><tspan fill="#c9d1d9">  10.77.0.21:443    vCenter 8.0.2 build 22617221: DCERPC heap overflow (CVE-2024-38812)</tspan></text>
+<text x="20" y="251"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.100:427   OpenSLP answers on ESXi 7.0.3</tspan></text>
+<text x="20" y="269"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.100:443   ESXi 7.0.3 is out of support (since 2025-10-02)</tspan></text>
+<text x="20" y="287"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.100:443   ESXi 7.0.3 build 21424296: VM escape CVE-2025-22224/22225/22226</tspan></text>
+<text x="20" y="305"><tspan fill="#ff9f43" font-weight="bold">HIGH</tspan><tspan fill="#c9d1d9">      10.77.0.100:8006  Proxmox VE 7.4-3 is out of support (since 2024-07-31)</tspan></text>
+<text x="20" y="323"><tspan fill="#f5d547" font-weight="bold">MEDIUM</tspan><tspan fill="#c9d1d9">    10.77.0.100:443   ESXi 7.0.3 build 21424296 trusts the AD group 'ESX Admins' (CVE-2024-37085)</tspan></text>
+<text x="20" y="341"><tspan fill="#5dade2" font-weight="bold">LOW</tspan><tspan fill="#c9d1d9">       10.77.0.100:22    SSH is enabled on ESXi</tspan></text>
+<text x="20" y="359"><tspan fill="#5dade2" font-weight="bold">LOW</tspan><tspan fill="#c9d1d9">       10.77.0.100:5989  ESXi CIM server (sfcbd) reachable</tspan></text>
+</g>
+</svg>

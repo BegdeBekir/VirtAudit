@@ -4,6 +4,10 @@
 
 **One encrypted hypervisor takes every VM on it down. VirtAudit asks each ESXi and vCenter for its exact build (the vSphere API answers anonymously), checks it against Broadcom's support dates and the fix builds of the bugs ransomware crews use, and flags OpenSLP, SSH and CIM left on.**
 
+![VirtAudit — a real run](docs/demo.svg)
+
+<sub>A real run, recorded for this README — where it ran is in the window title and under [Tested against](#tested-against).</sub>
+
 Ransomware groups go for the hypervisors: one ESXi host encrypted is every virtual machine on it. VirtAudit finds
 them and judges them from what they publish without a login:
 
